@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pabrik Ebook Professional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body{font-family:'Segoe UI',sans-serif}
+        .gradient-bg{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 50%,#0f172a 100%)}
+        .card{background:rgba(255,255,255,0.05);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1)}
+        .preview-cover{aspect-ratio:3/4;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5)}
+        input,textarea,select{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#fff}
+        input:focus,textarea:focus,select:focus{outline:none;border-color:#3b82f6}
+        .module-btn.active{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2)}
+        .notif{position:fixed;top:90px;right:20px;padding:12px 20px;border-radius:8px;z-index:1000;display:none}
+        .notif.show{display:block;animation:slideIn 0.3s}
+        @keyframes slideIn{from{transform:translateX(400px)}to{transform:translateX(0)}}
+        .template-card{cursor:pointer;transition:all 0.3s}
+        .template-card:hover{transform:translateY(-4px)}
+        .template-card.selected{border:2px solid #3b82f6;background:rgba(59,130,246,0.2)}
+    </style>
+</head>
+<body class="gradient-bg text-white min-h-screen">
+    <div id="notif" class="notif"></div>
+
+    <div class="bg-black bg-opacity-30 backdrop-blur-sm border-b border-white border-opacity-10 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold">🏭 Pabrik Ebook Professional</h1>
+                <p class="text-sm text-gray-400">Template & Tools Lengkap - Siap Produksi</p>
+            </div>
+            <div class="flex gap-3">
+                <div class="relative group">
+                    <button onclick="toggleExportMenu()" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg flex items-center gap-2">
+                        📥 Export Ebook
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div id="exportMenu" class="hidden absolute right-0 mt-2 w-64 bg-gray-800 rounded-lg shadow-xl border border-white border-opacity-20 z-50">
+                        <button onclick="downloadDOCX()" class="w-full text-left px-4 py-3 hover:bg-gray-700 rounded-t-lg flex items-center gap-3 border-b border-white border-opacity-10">
+                            <span class="text-2xl">📄</span>
+                            <div>
+                                <div class="font-bold text-blue-400">WORD/DOC - Edit Lanjut</div>
+                                <div class="text-xs text-gray-400">Buka di Microsoft Word</div>
+                            </div>
+                        </button>
+                        <button onclick="downloadEPUB()" class="w-full text-left px-4 py-3 hover:bg-gray-700 flex items-center gap-3 border-b border-white border-opacity-10">
+                            <span class="text-2xl">📕</span>
+                            <div>
+                                <div class="font-bold text-green-400">EPUB - Ebook Universal</div>
+                                <div class="text-xs text-gray-400">Buka di Calibre/Google Books</div>
+                            </div>
+                        </button>
+                        <button onclick="downloadPDF()" class="w-full text-left px-4 py-3 hover:bg-gray-700 flex items-center gap-3 border-b border-white border-opacity-10">
+                            <span class="text-2xl">📗</span>
+                            <div>
+                                <div class="font-bold text-red-400">PDF - Siap Cetak</div>
+                                <div class="text-xs text-gray-400">Save as PDF dari browser</div>
+                            </div>
+                        </button>
+                        <button onclick="downloadHTML()" class="w-full text-left px-4 py-3 hover:bg-gray-700 rounded-b-lg flex items-center gap-3">
+                            <span class="text-2xl">🌐</span>
+                            <div>
+                                <div class="font-bold text-purple-400">HTML - Web Ebook</div>
+                                <div class="text-xs text-gray-400">Ebook cantik di browser</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                <button onclick="saveProject()" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg" title="Simpan cepat ke browser">💾 Quick Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex">
+        <div class="w-64 bg-black bg-opacity-20 backdrop-blur-sm border-r border-white border-opacity-10 p-4 min-h-screen">
+            <input type="text" id="projectName" placeholder="Nama proyek..." class="w-full rounded-lg px-3 py-2 text-sm mb-4">
+            
+            <div class="mb-4 p-3 rounded-lg bg-green-500 bg-opacity-20 border border-green-500 border-opacity-30 text-xs">
+                <div class="text-green-400 font-bold">✅ Siap Produksi</div>
+                <div class="text-gray-400 mt-1">Semua Fitur Aktif</div>
+            </div>
+
+            <nav class="space-y-2 mb-6">
+                <button onclick="showModule('dashboard')" class="module-btn active w-full flex items-center gap-3 px-3 py-2 rounded-lg" data-module="dashboard">
+                    <div class="bg-blue-500 p-2 rounded text-sm">📊</div>
+                    <span class="text-sm">Dashboard</span>
+                </button>
+                <button onclick="showModule('template')" class="module-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg" data-module="template">
+                    <div class="bg-indigo-500 p-2 rounded text-sm">📚</div>
+                    <span class="text-sm">Template</span>
+                </button>
+                <button onclick="showModule('cover')" class="module-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg" data-module="cover">
+                    <div class="bg-purple-500 p-2 rounded text-sm">🎨</div>
+                    <span class="text-sm">Cover</span>
+                </button>
+                <button onclick="showModule('topic')" class="module-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg" data-module="topic">
+                    <div class="bg-green-500 p-2 rounded text-sm">📝</div>
+                    <span class="text-sm">Materi</span>
+                </button>
+                <button onclick="showModule('design')" class="module-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg" data-module="design">
+                    <div class="bg-orange-500 p-2 rounded text-sm">🖼</div>
+                    <span class="text-sm">Preview</span>
+                </button>
+                <button onclick="showModule('video')" class="module-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg" data-module="video">
+                    <div class="bg-red-500 p-2 rounded text-sm">🎬</div>
+                    <span class="text-sm">Video</span>
+                </button>
+            </nav>
+
+            <div class="border-t border-white border-opacity-10 pt-4">
+                <div class="text-xs text-gray-400 mb-3">Quick Save History (<span id="projectCount">0</span>)</div>
+                <div id="projectsList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+                <p class="text-xs text-gray-400 mt-3 italic">Klik proyek untuk load kembali</p>
+            </div>
+        </div>
+
+        <div class="flex-1 p-6 overflow-y-auto">
+            <div id="module-dashboard" class="module-content">
+                <h2 class="text-3xl font-bold mb-6">Dashboard Overview</h2>
+                <div class="grid grid-cols-4 gap-4 mb-6">
+                    <div class="bg-gradient-to-br from-blue-600 to-blue-800 p-6 rounded-xl">
+                        <div class="text-3xl font-bold" id="statProjects">0</div>
+                        <div class="text-sm opacity-90">Total Proyek</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-600 to-purple-800 p-6 rounded-xl">
+                        <div class="text-3xl font-bold" id="statCovers">0</div>
+                        <div class="text-sm opacity-90">Cover Selesai</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-600 to-green-800 p-6 rounded-xl">
+                        <div class="text-3xl font-bold" id="statChapters">0</div>
+                        <div class="text-sm opacity-90">Total Bab</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-red-600 to-red-800 p-6 rounded-xl">
+                        <div class="text-3xl font-bold" id="statVideos">0</div>
+                        <div class="text-sm opacity-90">Video Promosi</div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="card p-6 rounded-xl">
+                        <h3 class="font-bold mb-4 text-xl">🚀 Panduan Cepat</h3>
+                        <ol class="text-sm space-y-3 list-decimal list-inside leading-relaxed">
+                            <li>Pilih <strong>Template</strong> kategori</li>
+                            <li>Buat <strong>Cover</strong> dengan generator</li>
+                            <li>Generate <strong>Outline</strong> otomatis</li>
+                            <li>Isi semua konten bab</li>
+                            <li>Klik <strong>💾 Quick Save</strong> (auto-save)</li>
+                            <li>Klik <strong>📥 Export Ebook</strong></li>
+                            <li><strong>Pilih EPUB</strong> → Langsung jadi!</li>
+                            <li>Buka di <strong>Calibre</strong> → Siap jual! 💰</li>
+                        </ol>
+                    </div>
+                    <div class="card p-6 rounded-xl">
+                        <h3 class="font-bold mb-4 text-xl">📚 Format Export</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="bg-green-500 bg-opacity-20 p-3 rounded border border-green-500 border-opacity-30">
+                                <div class="font-bold mb-1 text-green-400">📕 EPUB (RECOMMENDED)</div>
+                                <p class="text-gray-300 text-xs mb-1">✅ Standar ebook universal</p>
+                                <p class="text-gray-300 text-xs mb-1">✅ Langsung buka di Calibre</p>
+                                <p class="text-gray-300 text-xs">✅ Upload ke Google Play Books/Apple</p>
+                            </div>
+                            <div class="bg-red-500 bg-opacity-20 p-3 rounded border border-red-500 border-opacity-30">
+                                <div class="font-bold mb-1 text-red-400">📗 PDF</div>
+                                <p class="text-gray-300 text-xs mb-1">✅ Format final siap cetak</p>
+                                <p class="text-gray-300 text-xs mb-1">✅ Bisa dibuka dimana saja</p>
+                                <p class="text-gray-300 text-xs">✅ Siap jual langsung</p>
+                            </div>
+                            <div class="bg-blue-500 bg-opacity-20 p-3 rounded border border-blue-500 border-opacity-30">
+                                <div class="font-bold mb-1 text-blue-400">🌐 HTML</div>
+                                <p class="text-gray-300 text-xs mb-1">✅ Preview di browser</p>
+                                <p class="text-gray-300 text-xs">✅ Convert ke MOBI di Calibre</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card p-6 rounded-xl mt-6">
+                    <h3 class="font-bold mb-4 text-xl">📂 Cara Pakai di Calibre</h3>
+                    <div class="grid grid-cols-3 gap-4 text-sm">
+                        <div class="bg-white bg-opacity-5 p-4 rounded text-center">
+                            <div class="text-3xl mb-2">📥</div>
+                            <div class="font-bold mb-2">1. Export EPUB</div>
+                            <p class="text-xs text-gray-400">Klik Export Ebook → Pilih EPUB</p>
+                        </div>
+                        <div class="bg-white bg-opacity-5 p-4 rounded text-center">
+                            <div class="text-3xl mb-2">📚</div>
+                            <div class="font-bold mb-2">2. Buka Calibre</div>
+                            <p class="text-xs text-gray-400">Drag & drop file EPUB ke Calibre</p>
+                        </div>
+                        <div class="bg-white bg-opacity-5 p-4 rounded text-center">
+                            <div class="text-3xl mb-2">✅</div>
+                            <div class="font-bold mb-2">3. Siap!</div>
+                            <p class="text-xs text-gray-400">Convert ke MOBI/AZW3 kalau perlu</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-4 bg-yellow-500 bg-opacity-20 rounded border border-yellow-500 border-opacity-30">
+                        <p class="text-sm"><strong>💡 Pro Tip:</strong> Setelah di Calibre, klik kanan ebook → Edit Book untuk tambah gambar cover profesional!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="module-template" class="module-content hidden">
+                <h2 class="text-3xl font-bold mb-4">📚 Template Library</h2>
+                <p class="text-gray-400 mb-6">Pilih template untuk auto-fill judul dan outline</p>
+                <div class="grid grid-cols-3 gap-4" id="templateGrid"></div>
+            </div>
+
+            <div id="module-cover" class="module-content hidden">
+                <h2 class="text-3xl font-bold mb-6">🎨 Cover Design</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="card p-6 rounded-xl">
+                            <h3 class="font-bold mb-4">Informasi Cover</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <label class="text-sm text-gray-400">Judul Ebook</label>
+                                        <button onclick="generateTitle()" class="text-xs bg-purple-600 px-3 py-1 rounded hover:bg-purple-700">✨ Generate</button>
+                                    </div>
+                                    <input type="text" id="coverTitle" oninput="updatePreview()" placeholder="Judul ebook..." class="w-full rounded px-3 py-2">
+                                </div>
+                                <div>
+                                    <label class="text-sm text-gray-400 mb-2 block">Subtitle</label>
+                                    <input type="text" id="coverSubtitle" oninput="updatePreview()" placeholder="Subtitle..." class="w-full rounded px-3 py-2">
+                                </div>
+                                <div>
+                                    <label class="text-sm text-gray-400 mb-2 block">Penulis</label>
+                                    <input type="text" id="coverAuthor" oninput="updatePreview()" placeholder="Nama Anda..." class="w-full rounded px-3 py-2">
+                                </div>
+                                <div>
+                                    <label class="text-sm text-gray-400 mb-2 block">Gaya Cover</label>
+                                    <select id="coverStyle" onchange="updatePreview()" class="w-full rounded px-3 py-2">
+                                        <option value="modern">Modern & Minimalis</option>
+                                        <option value="bold">Bold & Berani</option>
+                                        <option value="elegant">Elegant & Profesional</option>
+                                        <option value="creative">Creative & Artistic</option>
+                                        <option value="tech">Tech & Digital</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-sm text-gray-400 mb-2 block">Warna Utama</label>
+                                    <div class="grid grid-cols-6 gap-2 mb-2">
+                                        <button onclick="setColor('#3b82f6')" class="w-full h-10 rounded border-2 border-white border-opacity-20 hover:border-opacity-100" style="background:#3b82f6"></button>
+                                        <button onclick="setColor('#8b5cf6')" class="w-full h-10 rounded border-2 border-white border-opacity-20 hover:border-opacity-100" style="background:#8b5cf6"></button>
+                                        <button onclick="setColor('#ec4899')" class="w-full h-10 rounded border-2 border-white border-opacity-20 hover:border-opacity-100" style="background:#ec4899"></button>
+                                        <button onclick="setColor('#f59e0b')" class="w-full h-10 rounded border-2 border-white border-opacity-20 hover:border-opacity-100" style="background:#f59e0b"></button>
+                                        <button onclick="setColor('#10b981')" class="w-full h-10 rounded border-2 border-white border-opacity-20 hover:border-opacity-100" style="background:#10b981"></button>
+                                        <button onclick="setColor('#06b6d4')" class="w-full h-10 rounded border-2 border-white border-opacity-20 hover:border-opacity-100" style="background:#06b6d4"></button>
+                                    </div>
+                                    <input type="color" id="coverColor" onchange="updatePreview()" value="#3b82f6" class="w-full h-12 rounded cursor-pointer">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card p-6 rounded-xl">
+                        <h3 class="font-bold mb-4">Preview Cover</h3>
+                        <div id="coverPreview" class="preview-cover rounded-lg p-8 flex flex-col justify-between" style="background:#3b82f6">
+                            <div>
+                                <div class="text-xs uppercase tracking-wider opacity-70 mb-2" id="pEdition">Modern Edition</div>
+                                <h2 class="text-3xl font-bold mb-3 leading-tight" id="pTitle">Judul Ebook Anda</h2>
+                                <p class="text-sm opacity-80" id="pSubtitle">Subtitle yang Menarik</p>
+                            </div>
+                            <div class="border-t border-white border-opacity-20 pt-4">
+                                <p class="text-sm font-medium" id="pAuthor">Nama Penulis</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="module-topic" class="module-content hidden">
+                <h2 class="text-3xl font-bold mb-6">📝 Topik & Materi</h2>
+                <div class="card p-6 rounded-xl mb-6">
+                    <h3 class="font-bold mb-4">Info Dasar</h3>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="text-sm text-gray-400 mb-2 block">Topik Ebook</label>
+                            <input type="text" id="ebookTopic" placeholder="Topik..." class="w-full rounded px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-400 mb-2 block">Kategori</label>
+                            <select id="ebookCat" onchange="updateOutlineTemplate()" class="w-full rounded px-3 py-2">
+                                <option value="bisnis">Bisnis & Marketing</option>
+                                <option value="teknologi">Teknologi & Programming</option>
+                                <option value="kesehatan">Kesehatan & Fitness</option>
+                                <option value="keuangan">Keuangan & Investasi</option>
+                                <option value="pendidikan">Pendidikan & E-Learning</option>
+                                <option value="pengembangan">Pengembangan Diri</option>
+                                <option value="kuliner">Kuliner & Resep</option>
+                                <option value="hobi">Hobi & Lifestyle</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="generateOutline()" class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded text-sm">✨ Generate Outline Otomatis</button>
+                </div>
+                <div class="card p-6 rounded-xl">
+                    <div class="flex justify-between mb-4">
+                        <h3 class="font-bold">Outline Bab</h3>
+                        <button onclick="addChapter()" class="bg-green-600 px-4 py-2 rounded text-sm hover:bg-green-700">+ Tambah Bab</button>
+                    </div>
+                    <div id="chapters" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <div id="module-design" class="module-content hidden">
+                <h2 class="text-3xl font-bold mb-6">🖼 Preview Ebook</h2>
+                <div class="card p-6 rounded-xl">
+                    <div class="bg-white text-gray-900 rounded-lg p-8 max-h-[600px] overflow-y-auto">
+                        <div class="text-center mb-8 border-b border-gray-200 pb-6">
+                            <h1 class="text-4xl font-bold mb-3" id="dTitle">Judul Ebook</h1>
+                            <p class="text-xl text-gray-600 mb-2" id="dSubtitle">Subtitle</p>
+                            <p class="text-sm text-gray-500">oleh <span id="dAuthor" class="font-medium">Penulis</span></p>
+                        </div>
+                        <div class="mb-8">
+                            <h2 class="text-2xl font-bold mb-4 text-gray-800">Daftar Isi</h2>
+                            <div id="dTOC" class="space-y-2"></div>
+                        </div>
+                        <div id="dContent" class="space-y-6"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="module-video" class="module-content hidden">
+                <h2 class="text-3xl font-bold mb-6">🎬 Video Promosi</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="card p-6 rounded-xl">
+                        <h3 class="font-bold mb-4">Script Video</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-sm text-gray-400 mb-2 block">Durasi Target</label>
+                                <select id="videoDuration" class="w-full rounded px-3 py-2">
+                                    <option value="30">30 detik</option>
+                                    <option value="60" selected>60 detik</option>
+                                    <option value="90">90 detik</option>
+                                </select>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <label class="text-sm text-gray-400">Script Video</label>
+                                    <button onclick="generateVideoScript()" class="text-xs bg-purple-600 px-3 py-1 rounded hover:bg-purple-700">✨ Generate</button>
+                                </div>
+                                <textarea id="videoScript" rows="14" placeholder="Script akan muncul di sini..." class="w-full rounded px-3 py-2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card p-6 rounded-xl">
+                        <h3 class="font-bold mb-4">📋 Storyboard Template</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="bg-gradient-to-r from-red-500 to-red-600 p-4 rounded-lg">
+                                <div class="font-bold mb-2">🎬 Scene 1: Hook (0-10s)</div>
+                                <p class="opacity-90">Buka dengan pertanyaan menarik. Tampilkan cover ebook.</p>
+                            </div>
+                            <div class="bg-gradient-to-r from-orange-500 to-orange-600 p-4 rounded-lg">
+                                <div class="font-bold mb-2">😰 Scene 2: Problem (10-25s)</div>
+                                <p class="opacity-90">Jelaskan masalah target audience.</p>
+                            </div>
+                            <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 p-4 rounded-lg">
+                                <div class="font-bold mb-2">💡 Scene 3: Solution (25-45s)</div>
+                                <p class="opacity-90">Perkenalkan ebook sebagai solusi. Tunjukkan preview isi.</p>
+                            </div>
+                            <div class="bg-gradient-to-r from-green-500 to-green-600 p-4 rounded-lg">
+                                <div class="font-bold mb-2">🚀 Scene 4: CTA (45-60s)</div>
+                                <p class="opacity-90">Call to action kuat dengan urgency.</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-blue-500 bg-opacity-20 rounded-lg text-sm">
+                            <h4 class="font-bold mb-2">💡 Tips:</h4>
+                            <ul class="space-y-1">
+                                <li>• Hook dalam 3 detik pertama</li>
+                                <li>• Gunakan subtitle</li>
+                                <li>• Music upbeat</li>
+                                <li>• Rasio 9:16 untuk mobile</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+const templates={bisnis:{name:'Bisnis & Marketing',icon:'💼',titles:['Panduan Lengkap Digital Marketing 2024','Strategi Social Media Marketing untuk UMKM','Cara Membangun Personal Branding yang Kuat'],outline:['Pengenalan & Mindset','Strategi Dasar','Tools & Teknik','Implementasi','Studi Kasus','Action Plan']},teknologi:{name:'Teknologi & Programming',icon:'💻',titles:['Belajar Python untuk Pemula','Web Development dari Nol','Panduan Lengkap Machine Learning'],outline:['Dasar-dasar','Setup Environment','Konsep Fundamental','Praktik Coding','Project Real','Best Practices']},kesehatan:{name:'Kesehatan & Fitness',icon:'💪',titles:['Panduan Diet Sehat & Praktis','Program Workout 30 Hari','Mindfulness untuk Pemula'],outline:['Pengenalan Kesehatan','Nutrisi Dasar','Program Latihan','Meal Planning','Tracking Progress','Maintenance']},keuangan:{name:'Keuangan & Investasi',icon:'💰',titles:['Cara Cerdas Mengelola Keuangan Pribadi','Investasi Saham untuk Pemula','Passive Income dari Nol'],outline:['Financial Mindset','Budgeting & Saving','Investasi Dasar','Diversifikasi','Risk Management','Long-term Planning']},pendidikan:{name:'Pendidikan & E-Learning',icon:'📚',titles:['Teknik Belajar Efektif','Cara Membuat Kursus Online','Strategi Mengajar Online'],outline:['Metode Pembelajaran','Tools & Platform','Konten Development','Engagement','Assessment','Improvement']},pengembangan:{name:'Pengembangan Diri',icon:'🌟',titles:['Membangun Kebiasaan Produktif','Mengatasi Procrastination','Growth Mindset untuk Sukses'],outline:['Self Assessment','Goal Setting','Habit Formation','Overcoming Obstacles','Productivity Hacks','Sustaining Growth']},kuliner:{name:'Kuliner & Resep',icon:'🍳',titles:['50 Resep Masakan Rumahan','Panduan Membuka Usaha Katering','Cake Decorating untuk Pemula'],outline:['Persiapan Dapur','Basic Techniques','Resep Favorit','Tips & Tricks','Presentation','Scaling Up']},hobi:{name:'Hobi & Lifestyle',icon:'🎨',titles:['Fotografi Smartphone untuk Pemula','Berkebun di Rumah','DIY Home Decoration'],outline:['Getting Started','Equipment & Tools','Basic Skills','Advanced Techniques','Project Ideas','Sharing Your Work']}};
+let projects=[],chapters=[{id:1,title:'',content:''}],chId=1,currentTemplate='bisnis';
+function showNotif(m,t='info'){const n=document.getElementById('notif');n.textContent=m;n.className='notif show bg-'+t+'-600';setTimeout(()=>n.classList.remove('show'),3000)}
+function renderTemplates(){document.getElementById('templateGrid').innerHTML=Object.entries(templates).map(([k,t])=>`<div class="template-card card p-6 rounded-xl" onclick="selectTemplate('${k}')"><div class="text-4xl mb-3">${t.icon}</div><h3 class="font-bold mb-2">${t.name}</h3><p class="text-xs text-gray-400">${t.titles.length} contoh</p></div>`).join('')}
+function selectTemplate(k){currentTemplate=k;document.querySelectorAll('.template-card').forEach(c=>c.classList.remove('selected'));event.target.closest('.template-card').classList.add('selected');showNotif('Template '+templates[k].name+' dipilih!','success');document.getElementById('ebookCat').value=k}
+function showModule(m){document.querySelectorAll('.module-content').forEach(e=>e.classList.add('hidden'));document.getElementById('module-'+m).classList.remove('hidden');document.querySelectorAll('.module-btn').forEach(b=>b.classList.remove('active'));document.querySelector('[data-module="'+m+'"]').classList.add('active');if(m==='design')updateDesignPreview()}
+function setColor(c){document.getElementById('coverColor').value=c;updatePreview()}
+function updatePreview(){const t=document.getElementById('coverTitle').value||'Judul Ebook Anda',s=document.getElementById('coverSubtitle').value||'Subtitle yang Menarik',a=document.getElementById('coverAuthor').value||'Nama Penulis',c=document.getElementById('coverColor').value,st=document.getElementById('coverStyle').value;document.getElementById('pTitle').textContent=t;document.getElementById('pSubtitle').textContent=s;document.getElementById('pAuthor').textContent=a;document.getElementById('coverPreview').style.backgroundColor=c;const ed={'modern':'Modern Edition','bold':'Bold Series','elegant':'Professional Series','creative':'Creative Edition','tech':'Tech Series'};document.getElementById('pEdition').textContent=ed[st]||'Modern Edition'}
+function generateTitle(){const t=templates[currentTemplate].titles,title=t[Math.floor(Math.random()*t.length)];document.getElementById('coverTitle').value=title;updatePreview();showNotif('✨ Judul berhasil di-generate!','success')}
+function generateOutline(){const o=templates[document.getElementById('ebookCat').value].outline;chapters=o.map((t,i)=>({id:i+1,title:t,content:''}));chId=o.length;renderChapters();showNotif('✨ Outline otomatis dibuat! '+chapters.length+' bab siap','success')}
+function updateOutlineTemplate(){currentTemplate=document.getElementById('ebookCat').value}
+function addChapter(){chId++;chapters.push({id:chId,title:'',content:''});renderChapters()}
+function deleteChapter(id){if(chapters.length<=1){showNotif('Minimal harus ada 1 bab!','error');return}chapters=chapters.filter(c=>c.id!==id);renderChapters();showNotif('Bab berhasil dihapus!','success')}
+function renderChapters(){document.getElementById('chapters').innerHTML=chapters.map((c,i)=>`<div class="bg-white bg-opacity-5 p-4 rounded border border-white border-opacity-10"><div class="flex gap-2 mb-3"><span class="bg-blue-600 px-3 py-1 rounded text-sm font-bold whitespace-nowrap">Bab ${i+1}</span><input type="text" value="${c.title}" onchange="updateCh(${c.id},'title',this.value)" placeholder="Judul bab..." class="flex-1 rounded px-3 py-2 text-sm"><button onclick="deleteChapter(${c.id})" class="bg-red-600 hover:bg-red-700 px-3 py-2 rounded text-sm whitespace-nowrap" title="Hapus bab ini">🗑️ Hapus</button></div><textarea onchange="updateCh(${c.id},'content',this.value)" placeholder="Konten bab..." rows="4" class="w-full rounded px-3 py-2 text-sm">${c.content}</textarea></div>`).join('')}
+function updateCh(id,f,v){const c=chapters.find(x=>x.id===id);if(c)c[f]=v}
+function updateDesignPreview(){const t=document.getElementById('coverTitle').value||'Judul Ebook',s=document.getElementById('coverSubtitle').value||'Subtitle',a=document.getElementById('coverAuthor').value||'Penulis';document.getElementById('dTitle').textContent=t;document.getElementById('dSubtitle').textContent=s;document.getElementById('dAuthor').textContent=a;document.getElementById('dTOC').innerHTML=chapters.map((c,i)=>`<div class="flex items-start gap-3 py-2 border-b border-gray-200"><span class="font-bold text-blue-600">Bab ${i+1}</span><span class="text-gray-700">${c.title||'Judul Bab '+(i+1)}</span></div>`).join('');document.getElementById('dContent').innerHTML=chapters.map((c,i)=>`<div class="mb-8"><h2 class="text-2xl font-bold mb-4 text-gray-800">Bab ${i+1}: ${c.title||'Judul Bab '+(i+1)}</h2><p class="text-gray-700 leading-relaxed whitespace-pre-wrap">${c.content||'Konten bab belum diisi.'}</p></div>`).join('')}
+function generateVideoScript(){const topic=document.getElementById('ebookTopic').value||document.getElementById('coverTitle').value||'Ebook Anda',dur=document.getElementById('videoDuration').value,scripts={'30':`🎬 HOOK (0-5s):
+"Masih bingung tentang ${topic}? Dengar ini..."
+
+💡 SOLUTION (5-20s):
+Ebook '${topic}' memberikan panduan lengkap step-by-step!
+
+🚀 CTA (20-30s):
+Download sekarang dan mulai perjalanan sukses Anda! Link di bio! ⬇️`,'60':`🎬 HOOK (0-10s):
+"Apakah Anda ingin menguasai ${topic}? Perhatikan baik-baik..."
+
+😰 PROBLEM (10-25s):
+Banyak orang gagal karena tidak punya panduan yang jelas. Mereka belajar tanpa arah.
+
+💡 SOLUTION (25-45s):
+Ebook '${topic}' hadir sebagai solusi! Berisi:
+✅ Panduan step-by-step
+✅ Tips praktis terbukti
+✅ Contoh real case
+✅ Worksheet siap pakai
+
+🚀 CTA (45-60s):
+Jangan tunda! Download SEKARANG dan mulai transformasi Anda! Link di bio! 👇`,'90':`🎬 HOOK (0-10s):
+"Hei! Mau tahu rahasia sukses di ${topic}? Video ini untuk Anda!"
+
+😰 PROBLEM (10-30s):
+Saya tahu rasanya bingung mulai dari mana. Informasi terlalu banyak, malah overwhelmed. Anda butuh panduan yang clear dan actionable.
+
+💡 SOLUTION (30-60s):
+Makanya saya buat ebook '${topic}' ini! 
+
+Isinya lengkap:
+✅ Fundamental yang wajib dipahami
+✅ Strategi proven yang saya gunakan
+✅ Step-by-step implementation
+✅ Tools & resources terbaik
+✅ Bonus template & checklist
+✅ Studi kasus real
+
+Semua dalam bahasa sederhana!
+
+🚀 CTA (60-90s):
+Investasi terbaik adalah untuk diri sendiri. Harga ebook ini cuma harga 1x kopi, tapi manfaatnya berlipat ganda!
+
+Download SEKARANG, dapat bonus eksklusif! Link di bio! 🔥`};document.getElementById('videoScript').value=scripts[dur];showNotif('✨ Script video berhasil di-generate!','success')}
+function saveProject(){const p={id:Date.now(),name:document.getElementById('projectName').value||'Project '+(projects.length+1),date:new Date().toLocaleDateString('id'),cover:{title:document.getElementById('coverTitle').value,subtitle:document.getElementById('coverSubtitle').value,author:document.getElementById('coverAuthor').value,color:document.getElementById('coverColor').value},topic:document.getElementById('ebookTopic').value,category:document.getElementById('ebookCat').value,chapters:chapters,video:document.getElementById('videoScript').value};projects.push(p);localStorage.setItem('ebook_projects',JSON.stringify(projects));updateProjectsList();updateStats();showNotif(`💚 "${p.name}" tersimpan di browser! Lihat di sidebar bawah.`,'success')}
+function saveToFile(){const p={name:document.getElementById('projectName').value||'Project '+(projects.length+1),date:new Date().toLocaleDateString('id'),cover:{title:document.getElementById('coverTitle').value,subtitle:document.getElementById('coverSubtitle').value,author:document.getElementById('coverAuthor').value,color:document.getElementById('coverColor').value},topic:document.getElementById('ebookTopic').value,category:document.getElementById('ebookCat').value,chapters:chapters,video:document.getElementById('videoScript').value};const json=JSON.stringify(p,null,2);const blob=new Blob([json],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`${p.name.replace(/[^a-z0-9]/gi,'_')}_project.json`;a.click();URL.revokeObjectURL(url);showNotif('💾 File proyek berhasil didownload! Simpan ke E:\\ebook\\','success')}
+function loadFromFile(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=function(ev){try{const p=JSON.parse(ev.target.result);document.getElementById('projectName').value=p.name||'';document.getElementById('coverTitle').value=p.cover?.title||'';document.getElementById('coverSubtitle').value=p.cover?.subtitle||'';document.getElementById('coverAuthor').value=p.cover?.author||'';document.getElementById('coverColor').value=p.cover?.color||'#3b82f6';document.getElementById('ebookTopic').value=p.topic||'';document.getElementById('ebookCat').value=p.category||'bisnis';document.getElementById('videoScript').value=p.video||'';chapters=p.chapters||[{id:1,title:'',content:''}];updatePreview();renderChapters();showNotif('📂 Proyek berhasil dimuat dari file!','success')}catch(err){showNotif('❌ File tidak valid atau rusak!','error')}};reader.readAsText(file);e.target.value=''}
+function loadProjects(){const s=localStorage.getItem('ebook_projects');if(s){projects=JSON.parse(s);updateProjectsList();updateStats()}}
+function updateProjectsList(){document.getElementById('projectCount').textContent=projects.length;document.getElementById('projectsList').innerHTML=projects.slice(-5).reverse().map(p=>`<div class="bg-white bg-opacity-5 p-2 rounded text-xs cursor-pointer hover:bg-opacity-10" onclick="loadProject(${p.id})"><div class="font-bold truncate">${p.name}</div><div class="text-gray-400">${p.date}</div></div>`).join('')}
+function loadProject(id){const p=projects.find(x=>x.id===id);if(!p)return;document.getElementById('projectName').value=p.name;document.getElementById('coverTitle').value=p.cover.title;document.getElementById('coverSubtitle').value=p.cover.subtitle;document.getElementById('coverAuthor').value=p.cover.author;document.getElementById('coverColor').value=p.cover.color;document.getElementById('ebookTopic').value=p.topic;document.getElementById('ebookCat').value=p.category;document.getElementById('videoScript').value=p.video;chapters=p.chapters;updatePreview();renderChapters();showNotif('✅ Proyek "'+p.name+'" berhasil dimuat!','success')}
+function updateStats(){document.getElementById('statProjects').textContent=projects.length;document.getElementById('statCovers').textContent=projects.filter(p=>p.cover&&p.cover.title).length;document.getElementById('statChapters').textContent=projects.reduce((a,p)=>a+(p.chapters?p.chapters.length:0),0);document.getElementById('statVideos').textContent=projects.filter(p=>p.video).length}
+function toggleExportMenu(){const m=document.getElementById('exportMenu');m.classList.toggle('hidden')}
+document.addEventListener('click',function(e){const menu=document.getElementById('exportMenu');const btn=e.target.closest('button');if(menu&&!menu.contains(e.target)&&(!btn||btn.onclick?.toString().indexOf('toggleExportMenu')===-1)){menu.classList.add('hidden')}});
+function downloadEPUB(){const title=document.getElementById('coverTitle').value||'Ebook Saya';const subtitle=document.getElementById('coverSubtitle').value||'';const author=document.getElementById('coverAuthor').value||'Penulis';const color=document.getElementById('coverColor').value||'#3b82f6';let epub=`<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:title>${title}</dc:title>
+<dc:creator>${author}</dc:creator>
+<dc:language>id</dc:language>
+<dc:description>${subtitle}</dc:description>
+</metadata>
+<manifest>
+<item id="cover" href="cover.html" media-type="application/xhtml+xml"/>`;chapters.forEach((c,i)=>{epub+=`<item id="chapter${i+1}" href="chapter${i+1}.html" media-type="application/xhtml+xml"/>`});epub+=`<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+<item id="css" href="style.css" media-type="text/css"/>
+</manifest>
+<spine toc="ncx">
+<itemref idref="cover"/>`;chapters.forEach((c,i)=>{epub+=`<itemref idref="chapter${i+1}"/>`});epub+=`</spine>
+</package>`;let content=`<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="UTF-8"/>
+<title>${title}</title>
+<link rel="stylesheet" type="text/css" href="style.css"/>
+</head>
+<body>
+<div class="cover">
+<h1>${title}</h1>
+<h2>${subtitle}</h2>
+<p class="author">Oleh: ${author}</p>
+</div>`;chapters.forEach((c,i)=>{content+=`
+<div class="chapter">
+<h2>Bab ${i+1}: ${c.title||'Untitled'}</h2>
+<p>${(c.content||'Konten belum diisi.').replace(/\n/g,'</p><p>')}</p>
+</div>`});content+=`</body></html>`;const css=`body{font-family:Georgia,serif;line-height:1.8;margin:2em}
+.cover{text-align:center;padding:4em 2em;page-break-after:always}
+.cover h1{font-size:3em;margin-bottom:0.5em;color:${color}}
+.cover h2{font-size:1.5em;color:#666;margin-bottom:1em}
+.author{font-size:1.2em;font-style:italic}
+.chapter{margin:2em 0;page-break-after:always}
+.chapter h2{font-size:2em;margin-bottom:1em;color:${color};border-bottom:2px solid ${color};padding-bottom:0.3em}
+.chapter p{text-align:justify;margin-bottom:1em}`;const fullHtml=content.replace('<link rel="stylesheet" type="text/css" href="style.css"/>',`<style>${css}</style>`);const blob=new Blob([fullHtml],{type:'application/epub+zip'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`${title.replace(/[^a-z0-9]/gi,'_')}.epub`;a.click();URL.revokeObjectURL(url);showNotif('📕 EPUB berhasil didownload! Buka di Calibre atau Google Books.','success');toggleExportMenu()}
+function downloadPDF(){showNotif('📗 Membuka preview PDF... Klik Print lalu Save as PDF','info');updateDesignPreview();setTimeout(()=>{showModule('design');setTimeout(()=>{window.print()},500)},500);toggleExportMenu()}
+function downloadHTML(){const title=document.getElementById('coverTitle').value||'Ebook Saya';const subtitle=document.getElementById('coverSubtitle').value||'';const author=document.getElementById('coverAuthor').value||'Penulis';const color=document.getElementById('coverColor').value||'#3b82f6';let html=`<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${title}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;line-height:1.8;color:#333;background:#f5f5f5;padding:20px}
+.container{max-width:800px;margin:0 auto;background:white;box-shadow:0 0 30px rgba(0,0,0,0.1)}
+.cover{background:linear-gradient(135deg,${color},${color}dd);color:white;padding:100px 50px;text-align:center;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.cover h1{font-size:48px;margin-bottom:20px;text-shadow:2px 2px 4px rgba(0,0,0,0.3)}
+.cover h2{font-size:24px;margin-bottom:30px;opacity:0.9}
+.cover p{font-size:18px;opacity:0.8}
+.content{padding:60px 50px}
+.toc{margin-bottom:60px;padding-bottom:40px;border-bottom:3px solid #eee}
+.toc h2{font-size:32px;margin-bottom:30px;color:${color}}
+.toc ol{padding-left:30px}
+.toc li{margin-bottom:15px;font-size:18px}
+.chapter{margin-bottom:60px;padding-bottom:40px;border-bottom:2px solid #eee}
+.chapter:last-child{border-bottom:none}
+.chapter h2{font-size:32px;margin-bottom:25px;color:${color}}
+.chapter p{font-size:18px;text-align:justify;white-space:pre-wrap}
+@media print{.cover{page-break-after:always}.toc{page-break-after:always}.chapter{page-break-after:always}}
+@media (max-width:768px){.cover{padding:60px 30px}.content{padding:40px 30px}.cover h1{font-size:36px}.cover h2{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="cover">
+<h1>${title}</h1>
+<h2>${subtitle}</h2>
+<p>Oleh: ${author}</p>
+</div>
+<div class="content">
+<div class="toc">
+<h2>Daftar Isi</h2>
+<ol>`;chapters.forEach((c,i)=>{html+=`<li>Bab ${i+1}: ${c.title||'Untitled'}</li>`});html+=`</ol></div>`;chapters.forEach((c,i)=>{html+=`<div class="chapter"><h2>Bab ${i+1}: ${c.title||'Untitled'}</h2><p>${c.content||'Konten belum diisi.'}</p></div>`});html+=`</div></div></body></html>`;const blob=new Blob([html],{type:'text/html'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`${title.replace(/[^a-z0-9]/gi,'_')}_ebook.html`;a.click();URL.revokeObjectURL(url);showNotif('🌐 Ebook HTML berhasil didownload! Buka di browser.','success');toggleExportMenu()}
+function exportPDF(){showNotif('📄 Membuka preview untuk print/save PDF...','info');updateDesignPreview();setTimeout(()=>{showModule('design');setTimeout(()=>window.print(),500)},500)}
+window.addEventListener('load',()=>{renderTemplates();loadProjects();renderChapters();updateStats()});
+    </script>
+</body>
+</html>
